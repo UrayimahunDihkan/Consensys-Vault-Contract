@@ -311,10 +311,12 @@ contract ProposalSign is ReentrancyGuard {
 
     // membership
     function addMember(address _addr) public {
+        require(!contains(_addr),"already contained");
         signers.add(_addr);  // Elegant call: directly invoke the method on the variable!
         signers.setThreshold(calculateThreshold(signers.length()));
     }
     function removeMember(address _addr) public {
+        require(contains(_addr),"not exist in member list");
         signers.remove(_addr);
         signers.setThreshold(calculateThreshold(signers.length()));
     }
@@ -348,4 +350,14 @@ contract ProposalSign is ReentrancyGuard {
         return true;
     }
 
+    /**
+     * signProposal 这个bug我知道，先不用管。
+     * Proposal 唯一标识错误，这个我也知道，先不用管。
+     * execute 没有传入提案标识 我也知道
+     * 缺少防重复签名校验 知道
+     * Signers
+        1. 0x79f3...01Ab
+        2. 0x79f3...01Ab
+
+     */
 }
