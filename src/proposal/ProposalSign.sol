@@ -45,6 +45,8 @@ contract ProposalSign is ReentrancyGuard {
         address membershipAddr;
         MembershipProposal membershipProposal;
 
+        bytes32 proposalHash;
+
         ExecFlow execFlow;
     }
 
@@ -74,7 +76,7 @@ contract ProposalSign is ReentrancyGuard {
 
     // proposal for changing org name
     // signatureMap -> params: [ _newOrgName ]
-    function proposeOrgNameChange(string calldata _newOrgName) public returns(bool) {
+    function proposeOrgNameChange(string calldata _newOrgName, bytes32 _proposalHash) public returns(bool) {
 
         bytes32 hash = getProposalHash(Proposal.ORG_NAME_CHANG, signers.getAll());
         if (signatureMap[hash].applicant != address(0) && signatureMap[hash].execFlow != ExecFlow.Executed) {
@@ -93,6 +95,7 @@ contract ProposalSign is ReentrancyGuard {
             transferCurrency: address(0),
             transferAmount: 0,
             membershipAddr: address(0),
+            proposalHash: _proposalHash,
             membershipProposal: MembershipProposal.NOTHING
         });
 
@@ -102,7 +105,7 @@ contract ProposalSign is ReentrancyGuard {
         return true;
     }
 
-    function proposeMembership(address _member, MembershipProposal _membershipProposal) public returns(bool) {
+    function proposeMembership(address _member, MembershipProposal _membershipProposal, bytes32 _proposalHash) public returns(bool) {
 
         require(_member!=address(0), "_member can not be empty");
         if (_membershipProposal == MembershipProposal.DELETE_MEMBER) {
@@ -124,6 +127,7 @@ contract ProposalSign is ReentrancyGuard {
             transferTo: address(0),
             transferCurrency: address(0),
             transferAmount: 0,
+            proposalHash: _proposalHash,
             execFlow: ExecFlow.PendingSign
         });
 
@@ -133,7 +137,7 @@ contract ProposalSign is ReentrancyGuard {
         return true;
     }
 
-    function proposeTransfer(address _to, address _currency, uint256 _amount) public returns(bool)  {
+    function proposeTransfer(address _to, address _currency, uint256 _amount, bytes32 _proposalHash) public returns(bool)  {
 
         require(_to != address(0), "address can not be empty");
         require(_amount > 0, "amount should more than 0");
@@ -153,6 +157,7 @@ contract ProposalSign is ReentrancyGuard {
             transferAmount: _amount,
             membershipAddr: address(0),
             membershipProposal: MembershipProposal.NOTHING,
+            proposalHash: _proposalHash,
             execFlow: ExecFlow.PendingSign
         });
 
@@ -355,9 +360,5 @@ contract ProposalSign is ReentrancyGuard {
      * Proposal 唯一标识错误，这个我也知道，先不用管。
      * execute 没有传入提案标识 我也知道
      * 缺少防重复签名校验 知道
-     * Signers
-        1. 0x79f3...01Ab
-        2. 0x79f3...01Ab
-
      */
 }
